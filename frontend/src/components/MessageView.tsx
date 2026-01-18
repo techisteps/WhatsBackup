@@ -54,6 +54,31 @@ const VCardAttachment = ({ fileName }: { fileName: string }) => (
   </div>
 );
 
+// 5. PDF Attachment Card
+const PdfAttachment = ({ fileName }: { fileName: string }) => (
+  <div className="flex items-center p-3 bg-white border border-red-100 rounded-md shadow-sm mt-1 hover:bg-gray-50 transition-colors cursor-pointer group">
+    <div className="w-10 h-10 bg-red-100 rounded flex items-center justify-center mr-3 shrink-0">
+      {/* Red PDF Icon */}
+      <span className="text-red-600 font-bold text-xs">PDF</span>
+    </div>
+    <div className="flex-1 min-w-0">
+      <p className="text-sm font-medium text-gray-900 truncate">{fileName}</p>
+      <p className="text-[10px] text-gray-500 uppercase">Adobe Acrobat Document</p>
+    </div>
+    <a 
+      href={`/media/${fileName}`} 
+      target="_blank" 
+      rel="noreferrer" 
+      className="ml-2 p-2 text-gray-400 group-hover:text-red-600"
+      title="View or Download"
+    >
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+      </svg>
+    </a>
+  </div>
+);
+
 const FileRenderer = ({ fileName }: { fileName: string }) => {
   const extension = fileName.split('.').pop()?.toLowerCase();
 
@@ -70,6 +95,8 @@ const FileRenderer = ({ fileName }: { fileName: string }) => {
       return <AudioAttachment fileName={fileName} />;
     case 'vcf':
       return <VCardAttachment fileName={fileName} />;
+    case 'pdf': // New PDF Case
+      return <PdfAttachment fileName={fileName} />;
     default:
       return (
         <a href={`/media/${fileName}`} download className="text-blue-600 underline">
@@ -147,7 +174,8 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
           // const fileName = att_matches ?  att_matches[0].split(" ")[0] : null;
 
   // Match any characters followed by a file extension and "(file attached)"
-  const attachmentRegex = /(.+?\.(?:jpg|jpeg|png|mp4|opus|ogg|mp3|vcf))\s\(file attached\)/i;
+  // const attachmentRegex = /(.+?\.(?:jpg|jpeg|png|mp4|opus|ogg|mp3|vcf))\s\(file attached\)/i;
+  const attachmentRegex = /(.+?\.(?:jpg|jpeg|png|mp4|opus|ogg|mp3|vcf|pdf))\s\(file attached\)/i;
   const match = msg.content.match(attachmentRegex);
   const fileName = match ? match[1].trim() : null;
 

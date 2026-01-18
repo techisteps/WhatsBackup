@@ -14,13 +14,48 @@ interface MessageViewProps {
 
 
 // 1. Image Component
-const ImageAttachment = ({ fileName }: { fileName: string }) => (
-  <img 
-    src={`/media/${fileName}`} 
-    alt="Chat Media"
-    className="max-w-full rounded-md mt-1 border border-gray-100 cursor-pointer"
-  />
-);
+const ImageAttachment = ({ fileName }: { fileName: string }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  // Path to your public media folder
+  const imgSrc = `/media/${fileName}`;
+
+  return (
+    <div className="relative mt-2">
+      {isExpanded && (
+        /* Full-screen Overlay Background */
+        <div 
+          className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 cursor-zoom-out"
+          onClick={() => setIsExpanded(false)}
+        >
+          <img 
+            src={imgSrc} 
+            alt="Expanded view" 
+            className="max-h-full max-w-full rounded-lg shadow-2xl transition-transform duration-300 scale-100"
+          />
+        </div>
+      )}
+
+      {/* Consistent Thumbnail View */}
+      <div 
+        className={`relative overflow-hidden rounded-lg border border-gray-200 cursor-zoom-in transition-all duration-200 
+          ${isExpanded ? 'opacity-0' : 'opacity-100'} 
+          /* Set standard medium size here */
+          w-48 h-48 md:w-64 md:h-64`}
+        onClick={() => setIsExpanded(true)}
+      >
+        <img 
+          src={imgSrc} 
+          alt="Chat attachment" 
+          className="w-full h-full object-cover" 
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
+        />
+      </div>
+    </div>
+  );
+};
 
 // 2. Video Component
 const VideoAttachment = ({ fileName }: { fileName: string }) => (

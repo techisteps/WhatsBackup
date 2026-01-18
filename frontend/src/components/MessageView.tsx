@@ -64,6 +64,19 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
         itemContent={(index, msg) => {
           const isSystem = msg.sender === null;
           const isMe = msg.sender === "Jai, Vodafone";
+          // Pattern: IMG- (8 digits) -WA (4 digits) .jpg
+          // const imagePattern = /^IMG-\d{8}-WA\d{4}\.jpg$/;
+          // const isImageMessage = imagePattern.test(msg.content.trim());
+          // // Regex to find the pattern anywhere in the string
+          
+          const attachmentRegex = /(IMG-\d{8}-WA\d{4}\.jpg)\s\(file attached\)/g;
+          const att_matches = msg.content.match(attachmentRegex);
+          // const imageRegex = /IMG-\d{8}-WA\d{4}\.jpg/g;
+          // const matches = msg.content.match(imageRegex);
+
+          // If a match is found, use the first occurrence as the filename
+          // const fileName = matches ? matches[1] : null;          
+          const fileName = att_matches ?  att_matches[0].split(" ")[0] : null;
 
           return (
             /* item wrapper: w-full ensures the bubble can move to the left or right edge */
@@ -78,7 +91,26 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
                   {!isSystem && !isMe && (
                     <div className="text-[10px] font-bold text-blue-600 mb-1">{msg.sender}</div>
                   )}
-                  <p className="whitespace-pre-wrap break-words text-gray-800">{msg.content}</p>
+                  {/* <p className="whitespace-pre-wrap break-words text-gray-800">{msg.content}</p> */}
+                  {/* New: Conditional Image Rendering */}
+          {/* Conditional Media Rendering */}
+          {fileName ? (
+            <div className="flex flex-col space-y-2">
+              <img 
+                src={`/media/${fileName}`} 
+                alt="Chat Media"
+                className="max-w-full rounded-md mt-1 border border-gray-100 cursor-pointer"
+                onError={(e) => {
+                   // If file is missing in public/media, hide the broken image icon
+                   e.currentTarget.style.display = 'none';
+                }}
+              />
+              {/* Show the original text (e.g., "IMG-... (file attached)") below the image */}
+              <p className="whitespace-pre-wrap break-words text-gray-800">{msg.content}</p>
+            </div>
+          ) : (
+            <p className="whitespace-pre-wrap break-words text-gray-800">{msg.content}</p>
+          )}
                   {!isSystem && (
                     <div className="text-[9px] text-gray-500 text-right mt-1">
                       {msg.timestamp}

@@ -58,20 +58,95 @@ const ImageAttachment = ({ fileName }: { fileName: string }) => {
 };
 
 // 2. Video Component
-const VideoAttachment = ({ fileName }: { fileName: string }) => (
-  <video controls className="max-w-full rounded-md mt-1 border border-gray-100">
-    <source src={`/media/${fileName}`} type="video/mp4" />
-    Your browser does not support the video tag.
-  </video>
-);
+const VideoAttachment = ({ fileName }: { fileName: string }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const videoSrc = `/media/${fileName}`;
+
+  return (
+    <div className="relative mt-2">
+      {isExpanded && (
+        <div 
+          className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 cursor-default"
+          onClick={() => setIsExpanded(false)}
+        >
+          {/* Close button for better mobile UX */}
+          <button className="absolute top-6 right-6 text-white text-3xl">&times;</button>
+          <video 
+            controls autoPlay 
+            className="max-h-[80vh] max-w-full rounded-lg shadow-2xl"
+            onClick={(e) => e.stopPropagation()} // Prevent closing when clicking player controls
+          >
+            <source src={videoSrc} type="video/mp4" />
+          </video>
+        </div>
+      )}
+
+      {/* Consistent Medium Thumbnail */}
+      <div 
+        className="relative w-48 h-48 md:w-64 md:h-64 rounded-lg overflow-hidden border border-gray-200 cursor-pointer group"
+        onClick={() => setIsExpanded(true)}
+      >
+        <video className="w-full h-full object-cover">
+          <source src={videoSrc} type="video/mp4" />
+        </video>
+        {/* Play Icon Overlay */}
+        <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors">
+          <div className="w-12 h-12 bg-white/80 rounded-full flex items-center justify-center shadow-md">
+            <div className="w-0 h-0 border-t-[8px] border-t-transparent border-l-[12px] border-l-gray-800 border-b-[8px] border-b-transparent ml-1" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 // 3. Audio Component
-const AudioAttachment = ({ fileName }: { fileName: string }) => (
-  <audio controls className="w-full mt-1">
-    <source src={`/media/${fileName}`} type="audio/ogg" />
-    Your browser does not support the audio element.
-  </audio>
-);
+const AudioAttachment = ({ fileName }: { fileName: string }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const audioSrc = `/media/${fileName}`;
+
+  return (
+    <div className="relative mt-2">
+      {isExpanded && (
+        <div 
+          className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+          onClick={() => setIsExpanded(false)}
+        >
+          <div 
+            className="bg-white rounded-2xl p-8 w-full max-w-md shadow-2xl flex flex-col items-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-24 h-24 bg-blue-500 rounded-full mb-6 flex items-center justify-center text-white text-4xl">
+              ♪
+            </div>
+            <p className="text-gray-900 font-bold mb-4 truncate w-full text-center">{fileName}</p>
+            <audio controls autoPlay className="w-full">
+              <source src={audioSrc} type="audio/ogg" />
+            </audio>
+            <button 
+              className="mt-6 text-gray-500 text-sm font-semibold uppercase tracking-wider"
+              onClick={() => setIsExpanded(false)}
+            >
+              Minimize
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Consistent Medium Audio Card */}
+      <div 
+        className="w-48 h-32 md:w-64 md:h-40 bg-gray-100 rounded-lg border border-gray-200 p-4 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-200 transition-colors"
+        onClick={() => setIsExpanded(true)}
+      >
+        <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mb-2">
+          <span className="text-blue-600">🔊</span>
+        </div>
+        <p className="text-[10px] text-gray-600 font-medium truncate w-full text-center">{fileName}</p>
+        <p className="text-[9px] text-blue-500 mt-1 uppercase font-bold">Click to Play</p>
+      </div>
+    </div>
+  );
+};
 
 // 4. Visiting Card (VCF) Component
 const VCardAttachment = ({ fileName }: { fileName: string }) => (

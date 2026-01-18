@@ -12,6 +12,74 @@ interface MessageViewProps {
   selectedHash?: string;
 }
 
+
+// 1. Image Component
+const ImageAttachment = ({ fileName }: { fileName: string }) => (
+  <img 
+    src={`/media/${fileName}`} 
+    alt="Chat Media"
+    className="max-w-full rounded-md mt-1 border border-gray-100 cursor-pointer"
+  />
+);
+
+// 2. Video Component
+const VideoAttachment = ({ fileName }: { fileName: string }) => (
+  <video controls className="max-w-full rounded-md mt-1 border border-gray-100">
+    <source src={`/media/${fileName}`} type="video/mp4" />
+    Your browser does not support the video tag.
+  </video>
+);
+
+// 3. Audio Component
+const AudioAttachment = ({ fileName }: { fileName: string }) => (
+  <audio controls className="w-full mt-1">
+    <source src={`/media/${fileName}`} type="audio/ogg" />
+    Your browser does not support the audio element.
+  </audio>
+);
+
+// 4. Visiting Card (VCF) Component
+const VCardAttachment = ({ fileName }: { fileName: string }) => (
+  <div className="flex items-center p-3 bg-white border border-gray-200 rounded-md shadow-sm mt-1">
+    <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+      <span className="text-blue-600 font-bold">VC</span>
+    </div>
+    <div className="flex-1 min-w-0">
+      <p className="text-sm font-medium text-gray-900 truncate">{fileName.replace('.vcf', '')}</p>
+      <p className="text-xs text-gray-500">Contact Card</p>
+    </div>
+    <a href={`/media/${fileName}`} download className="text-blue-500 text-xs font-semibold ml-2">
+      Download
+    </a>
+  </div>
+);
+
+const FileRenderer = ({ fileName }: { fileName: string }) => {
+  const extension = fileName.split('.').pop()?.toLowerCase();
+
+  switch (extension) {
+    case 'jpg':
+    case 'jpeg':
+    case 'png':
+      return <ImageAttachment fileName={fileName} />;
+    case 'mp4':
+      return <VideoAttachment fileName={fileName} />;
+    case 'opus':
+    case 'ogg':
+    case 'mp3':
+      return <AudioAttachment fileName={fileName} />;
+    case 'vcf':
+      return <VCardAttachment fileName={fileName} />;
+    default:
+      return (
+        <a href={`/media/${fileName}`} download className="text-blue-600 underline">
+          Download File ({fileName})
+        </a>
+      );
+  }
+};
+
+
 const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
@@ -69,14 +137,20 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
           // const isImageMessage = imagePattern.test(msg.content.trim());
           // // Regex to find the pattern anywhere in the string
           
-          const attachmentRegex = /(IMG-\d{8}-WA\d{4}\.jpg)\s\(file attached\)/g;
-          const att_matches = msg.content.match(attachmentRegex);
-          // const imageRegex = /IMG-\d{8}-WA\d{4}\.jpg/g;
-          // const matches = msg.content.match(imageRegex);
+          // const attachmentRegex = /(IMG-\d{8}-WA\d{4}\.jpg)\s\(file attached\)/g;
+          // const att_matches = msg.content.match(attachmentRegex);
+          // // const imageRegex = /IMG-\d{8}-WA\d{4}\.jpg/g;
+          // // const matches = msg.content.match(imageRegex);
 
-          // If a match is found, use the first occurrence as the filename
-          // const fileName = matches ? matches[1] : null;          
-          const fileName = att_matches ?  att_matches[0].split(" ")[0] : null;
+          // // If a match is found, use the first occurrence as the filename
+          // // const fileName = matches ? matches[1] : null;          
+          // const fileName = att_matches ?  att_matches[0].split(" ")[0] : null;
+
+  // Match any characters followed by a file extension and "(file attached)"
+  const attachmentRegex = /(.+?\.(?:jpg|jpeg|png|mp4|opus|ogg|mp3|vcf))\s\(file attached\)/i;
+  const match = msg.content.match(attachmentRegex);
+  const fileName = match ? match[1].trim() : null;
+
 
           return (
             /* item wrapper: w-full ensures the bubble can move to the left or right edge */
@@ -93,24 +167,16 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
                   )}
                   {/* <p className="whitespace-pre-wrap break-words text-gray-800">{msg.content}</p> */}
                   {/* New: Conditional Image Rendering */}
-          {/* Conditional Media Rendering */}
-          {fileName ? (
-            <div className="flex flex-col space-y-2">
-              <img 
-                src={`/media/${fileName}`} 
-                alt="Chat Media"
-                className="max-w-full rounded-md mt-1 border border-gray-100 cursor-pointer"
-                onError={(e) => {
-                   // If file is missing in public/media, hide the broken image icon
-                   e.currentTarget.style.display = 'none';
-                }}
-              />
-              {/* Show the original text (e.g., "IMG-... (file attached)") below the image */}
-              <p className="whitespace-pre-wrap break-words text-gray-800">{msg.content}</p>
-            </div>
-          ) : (
-            <p className="whitespace-pre-wrap break-words text-gray-800">{msg.content}</p>
-          )}
+        {fileName ? (
+          <div className="flex flex-col space-y-2">
+            <FileRenderer fileName={fileName} />
+            <p className="whitespace-pre-wrap break-words text-gray-800 opacity-70 italic text-xs">
+              {msg.content}
+            </p>
+          </div>
+        ) : (
+          <p className="whitespace-pre-wrap break-words text-gray-800">{msg.content}</p>
+        )}
                   {!isSystem && (
                     <div className="text-[9px] text-gray-500 text-right mt-1">
                       {msg.timestamp}

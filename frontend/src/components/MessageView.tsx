@@ -96,6 +96,15 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
     return <div className="flex-1 flex items-center justify-center bg-[#f0f2f5] text-gray-500">Select a chat</div>;
   }
 
+  // 2. NEW early return: Currently fetching data
+  if (loading) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center bg-[#f0f2f5]">
+        <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+        <p className="text-gray-500 text-sm animate-pulse">Loading messages...</p>
+      </div>
+    );
+  }
 
   return (
   <div className="flex-1 flex flex-col h-full bg-[#e5ddd5] overflow-hidden w-full">
@@ -144,7 +153,7 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
             data={filteredMessages} // Use the filtered list
             initialTopMostItemIndex={filteredMessages.length - 1}
         followOutput="smooth"
-        itemContent={(index, msg) => {
+        itemContent={(_index, msg) => {
           const isSystem = msg.sender === null;
           const isMe = msg.sender === "Jai, Vodafone";
 

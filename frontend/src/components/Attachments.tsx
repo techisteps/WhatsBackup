@@ -192,4 +192,44 @@ const PdfAttachment = ({ fileName }: { fileName: string }) => {
 };
 
 
-export { ImageAttachment, VideoAttachment, AudioAttachment, VCardAttachment, PdfAttachment };
+const LinkifiedText = ({ text }: { text: string }) => {
+  // Regex to detect standard URLs
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  
+  // Split text by URLs and map them to styled <a> tags
+  const parts = text.split(urlRegex);
+
+  return (
+    <p className="whitespace-pre-wrap break-words text-gray-800 leading-relaxed">
+      {parts.map((part, i) => {
+        if (part.match(urlRegex)) {
+          return (
+            <a
+              key={i}
+              href={part}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 font-medium underline underline-offset-4 decoration-blue-300 hover:decoration-blue-600 hover:text-blue-700 transition-all inline-flex items-center gap-1"
+            >
+              {part}
+              {/* Optional external link icon */}
+              <svg className="w-3 h-3 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+          );
+        }
+        return part;
+      })}
+    </p>
+  );
+};
+
+const SimpleLinkPreview = ({ url }: { url: string }) => (
+  <div className="mt-1 mb-2 p-2 bg-black/5 rounded border-l-4 border-blue-500 flex flex-col">
+    <span className="text-[10px] text-blue-600 font-bold uppercase tracking-wider">Link Preview</span>
+    <span className="text-xs text-gray-600 truncate">{url}</span>
+  </div>
+);
+
+export { ImageAttachment, VideoAttachment, AudioAttachment, VCardAttachment, PdfAttachment, LinkifiedText, SimpleLinkPreview };

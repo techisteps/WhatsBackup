@@ -5,6 +5,8 @@ import { VideoAttachment } from './Attachments';
 import { AudioAttachment } from './Attachments';
 import { VCardAttachment } from './Attachments';
 import { PdfAttachment } from './Attachments';
+import { LinkifiedText } from './Attachments';
+import { SimpleLinkPreview } from './Attachments';
 
 interface Message {
   id: number;
@@ -150,6 +152,11 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
           const match = msg.content.match(attachmentRegex);
           const fileName = match ? match[1].trim() : null;
 
+  // 2. New: Logic to detect if the message contains a URL for a preview
+  const urlRegex = /(https?:\/\/[^\s]+)/;
+  const urlMatch = msg.content.match(urlRegex);
+  const firstUrl = urlMatch ? urlMatch[0] : null;          
+
           return (
             /* item wrapper: w-full ensures the bubble can move to the left or right edge */
             <div className="w-full pb-2 px-4 md:px-10"> 
@@ -165,7 +172,7 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
                   )}
                   {/* <p className="whitespace-pre-wrap break-words text-gray-800">{msg.content}</p> */}
                   {/* New: Conditional Image Rendering */}
-        {fileName ? (
+        {/* {fileName ? (
           <div className="flex flex-col space-y-2">
             <FileRenderer fileName={fileName} />
             <p className="whitespace-pre-wrap break-words text-gray-800 opacity-70 italic text-xs">
@@ -174,7 +181,35 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
           </div>
         ) : (
           <p className="whitespace-pre-wrap break-words text-gray-800">{msg.content}</p>
-        )}
+        )} */}
+
+          {/* Use the new LinkifiedText component here */}
+          {/* {fileName ? (
+            <div className="flex flex-col space-y-2">
+              <FileRenderer fileName={fileName} />
+              <LinkifiedText text={msg.content} />
+            </div>
+          ) : (
+            <LinkifiedText text={msg.content} />
+          )} */}
+
+
+          {fileName ? (
+            /* Prioritize File Attachments (Images, PDFs, etc.) */
+            <div className="flex flex-col space-y-2">
+              <FileRenderer fileName={fileName} />
+              <LinkifiedText text={msg.content} />
+            </div>
+          ) : (
+            /* Otherwise, show Link Preview if a URL exists, then the text */
+            <div className="flex flex-col">
+              {firstUrl && <SimpleLinkPreview url={firstUrl} />}
+              <LinkifiedText text={msg.content} />
+            </div>
+          )}
+
+
+
                   {!isSystem && (
                     <div className="text-[9px] text-gray-500 text-right mt-1">
                       {msg.timestamp}

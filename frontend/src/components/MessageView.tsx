@@ -165,29 +165,44 @@ const VCardAttachment = ({ fileName }: { fileName: string }) => (
 );
 
 // 5. PDF Attachment Card
-const PdfAttachment = ({ fileName }: { fileName: string }) => (
-  <div className="flex items-center p-3 bg-white border border-red-100 rounded-md shadow-sm mt-1 hover:bg-gray-50 transition-colors cursor-pointer group">
-    <div className="w-10 h-10 bg-red-100 rounded flex items-center justify-center mr-3 shrink-0">
-      {/* Red PDF Icon */}
-      <span className="text-red-600 font-bold text-xs">PDF</span>
+const PdfAttachment = ({ fileName }: { fileName: string }) => {
+  const fileUrl = `/media/${fileName}`;
+
+  return (
+    <div className="mt-2">
+      {/* 
+        The anchor tag wraps the card. 
+        target="_blank" opens in a new tab.
+        rel="noopener noreferrer" is a 2026 security best practice for external links.
+      */}
+      <a 
+        href={fileUrl} 
+        target="_blank" 
+        rel="noopener noreferrer"
+        className="flex items-center p-3 bg-white border border-red-100 rounded-lg shadow-sm hover:bg-red-50 hover:border-red-200 transition-all cursor-pointer group w-48 md:w-64"
+      >
+        <div className="w-10 h-10 bg-red-100 rounded flex items-center justify-center mr-3 shrink-0 group-hover:bg-red-200">
+          <span className="text-red-600 font-bold text-xs">PDF</span>
+        </div>
+        
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-semibold text-gray-900 truncate">
+            {fileName}
+          </p>
+          <p className="text-[10px] text-gray-500 uppercase tracking-tighter">
+            View Document
+          </p>
+        </div>
+
+        <div className="ml-2 text-gray-300 group-hover:text-red-500">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg>
+        </div>
+      </a>
     </div>
-    <div className="flex-1 min-w-0">
-      <p className="text-sm font-medium text-gray-900 truncate">{fileName}</p>
-      <p className="text-[10px] text-gray-500 uppercase">Adobe Acrobat Document</p>
-    </div>
-    <a 
-      href={`/media/${fileName}`} 
-      target="_blank" 
-      rel="noreferrer" 
-      className="ml-2 p-2 text-gray-400 group-hover:text-red-600"
-      title="View or Download"
-    >
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-      </svg>
-    </a>
-  </div>
-);
+  );
+};
 
 const FileRenderer = ({ fileName }: { fileName: string }) => {
   const extension = fileName.split('.').pop()?.toLowerCase();

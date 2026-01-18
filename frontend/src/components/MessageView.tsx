@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Virtuoso } from 'react-virtuoso';
 
 interface Message {
@@ -219,6 +219,7 @@ const FileRenderer = ({ fileName }: { fileName: string }) => {
 
 const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
   const [messages, setMessages] = useState<Message[]>([]);
+  const [searchQuery, setSearchQuery] = useState(''); // New state for search
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -248,23 +249,66 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
     );
   }
 
+// Filter messages based on search query
+  const filteredMessages = useMemo(() => {
+    if (!searchQuery.trim()) return messages;
+    return messages.filter((msg) =>
+      msg.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (msg.sender && msg.sender.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
+  }, [messages, searchQuery]);
+
+  if (!selectedHash) {
+    return <div className="flex-1 flex items-center justify-center bg-[#f0f2f5] text-gray-500">Select a chat</div>;
+  }
+
+
   return (
   <div className="flex-1 flex flex-col h-full bg-[#e5ddd5] overflow-hidden w-full">
-    {/* Header - Ensure it spans full width */}
-    <div className="w-full p-4 bg-[#f0f2f5] border-b flex items-center shadow-sm z-10">
-      <div className="w-10 h-10 rounded-full bg-gray-400 mr-3 shrink-0" />
-      <div className="min-w-0">
-        <h2 className="font-semibold text-gray-800 truncate">Chat Archive</h2>
-        <p className="text-xs text-gray-500 truncate">{selectedHash}</p>
+      {/* 1. Updated Header with Search Bar */}
+      <div className="w-full bg-[#f0f2f5] border-b shadow-sm z-10">
+        <div className="p-4 flex items-center">
+          <div className="w-10 h-10 rounded-full bg-gray-400 mr-3 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <h2 className="font-semibold text-gray-800 truncate">Chat Archive</h2>
+            <p className="text-xs text-gray-500 truncate">{selectedHash}</p>
+          </div>
+        </div>
+        
+        {/* Search Input Field */}
+        <div className="px-4 pb-3">
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Search messages..."
+              className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            <span className="absolute left-3 top-2.5 text-gray-400">🔍</span>
+            {searchQuery && (
+              <button 
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-2 text-gray-400 hover:text-gray-600"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        </div>
       </div>
-    </div>
 
     {/* Virtuoso Container - Force it to fill the panel */}
     <div className="flex-1 w-full">
+       {filteredMessages.length === 0 ? (
+          <div className="h-full flex items-center justify-center text-gray-400 text-sm">
+            No messages found matching "{searchQuery}"
+          </div>
+        ) : (
       <Virtuoso
         style={{ height: '100%', width: '100%' }} // Critical: width 100%
-        data={messages}
-        initialTopMostItemIndex={messages.length - 1}
+            data={filteredMessages} // Use the filtered list
+            initialTopMostItemIndex={filteredMessages.length - 1}
         followOutput="smooth"
         itemContent={(index, msg) => {
           const isSystem = msg.sender === null;
@@ -326,6 +370,7 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
           );
         }}
       />
+        )}
     </div>
   </div>
 );

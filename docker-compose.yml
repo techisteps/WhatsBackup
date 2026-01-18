@@ -41,6 +41,8 @@ services:
     ports:
       - "5050:5050"
       - "5173:5173"
+    volumes:
+      - ./data/media:/app/frontend/public/media
     environment:
       - VITE_API_URL=http://localhost:5173
     stdin_open: true

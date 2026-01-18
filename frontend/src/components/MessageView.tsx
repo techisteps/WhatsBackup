@@ -78,7 +78,7 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
                   {!isSystem && !isMe && (
                     <div className="text-[10px] font-bold text-blue-600 mb-1">{msg.sender}</div>
                   )}
-                  <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+                  <p className="whitespace-pre-wrap break-words text-gray-800">{msg.content}</p>
                   {!isSystem && (
                     <div className="text-[9px] text-gray-500 text-right mt-1">
                       {msg.timestamp}

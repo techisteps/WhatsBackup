@@ -55,8 +55,8 @@ const ChatList: React.FC<ChatListProps> = ({ onSelectChat, selectedHash }) => {
               selectedHash === chat.hash ? 'bg-blue-100 border-l-4 border-l-blue-600' : 'bg-white'
             }`}
           >
-            <div className="font-medium text-gray-900 truncate">
-              {chat.file_name.replace('.zip', '')}
+            <div className="font-medium text-gray-300 truncate">
+              {chat.file_name.replace('.zip', '').replace('WhatsApp Chat with ', '')}
             </div>
             <div className="text-xs text-gray-500 mt-1 flex justify-between">
               <span>Processed: {new Date(chat.process_ts).toLocaleDateString()}</span>

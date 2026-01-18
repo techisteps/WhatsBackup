@@ -1,0 +1,60 @@
+services:
+  backend:
+    build: ./backend
+    container_name: chat-backend
+    ports:
+      - "5055:5055"
+      - "5678:5678"
+    # Remove the large ./backend:/app/backend bind mount; 
+    # keep only essential data volumes
+    volumes:
+      - ./data/archive:/app/backend/archive
+      - ./data/db:/app/backend/db
+      - ./data/inbox:/app/backend/inbox
+      - ./data/media:/app/backend/media
+      - ./data/process:/app/backend/process
+      - ./data/utils:/app/backend/utils:ro
+    environment:
+      - FLASK_ENV=${FLASK_ENV}
+      - PYTHONUNBUFFERED=${PYTHONUNBUFFERED}
+      - FLASK_DEBUG=${FLASK_DEBUG}
+      - PORT=5055
+      - DEBUG_MODE=${DEBUG_MODE}
+      - PYDEVD_DISABLE_FILE_VALIDATION=1
+    command: python /app/backend/main.py
+    develop:
+      watch:
+        # Sync source code changes instantly (Fast)
+        - action: sync
+          path: ./backend
+          target: /app/backend
+          ignore:
+            - __pycache__/
+            - .venv/
+        # Rebuild the image if dependencies change (Safe)
+        - action: rebuild
+          path: ./backend/requirements.txt
+
+  frontend:
+    build: ./frontend
+    container_name: chat-frontend
+    ports:
+      - "5050:5050"
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:5173
+    stdin_open: true
+    tty: true
+    command: npm run dev
+    develop:
+      watch:
+        # Sync frontend source but ignore the heavy node_modules folder
+        - action: sync
+          path: ./frontend
+          target: /app/frontend
+          ignore:
+            - node_modules/
+            - dist/
+        # Rebuild if new packages are added
+        - action: rebuild
+          path: ./frontend/package.json

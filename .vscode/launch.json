@@ -1,0 +1,62 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python Debugger: Attach to Flask",
+            "type": "debugpy",
+            "request": "attach",
+            "connect": {
+                "host": "localhost",
+                "port": 5678
+            },
+            "pathMappings": [
+                {
+                    "localRoot": "${workspaceFolder}/backend",
+                    "remoteRoot": "/app/backend/"
+                }
+            ],
+            "justMyCode": true,
+            "subProcess": true  // <--- CRITICAL for HMR + Debugging
+        },
+        {
+            "name": "Flask: Work Every Time",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "flask",
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "cwd": "${workspaceFolder}/backend",
+            "env": {
+                "FLASK_APP": "main.py",
+                "FLASK_DEBUG": "1",
+                "DEBUG_MODE": "true"
+            },
+            "args": [
+                "run",
+                "--port",
+                "5055",
+                "--no-reload",
+                "--no-debugger"
+            ],
+            "jinja": true,
+            "justMyCode": false
+        },
+        {
+            "name": "Frontend: Debug in Chrome",
+            "type": "chrome",
+            "request": "launch",
+            "url": "http://localhost:5173", // Use 3000 if using Create React App
+            "webRoot": "${workspaceFolder}/frontend", // Path to your frontend source
+            "sourceMaps": true,
+            "breakOnLoad": true
+        },
+    ],
+    "compounds": [
+        {
+            "name": "Full Stack: Backend + Frontend",
+            "configurations": [
+                "Python Debugger: Attach to Flask",
+                "Frontend: Debug in Chrome"
+            ]
+        }
+    ]
+}

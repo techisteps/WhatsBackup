@@ -1,0 +1,7 @@
+[project]
+name = "whatsbackup"
+version = "0.1.0"
+description = "This is a offline Whatsapp chat viewer."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = []

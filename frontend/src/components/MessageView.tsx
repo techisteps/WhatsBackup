@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { Virtuoso } from 'react-virtuoso';
 import { ImageAttachment } from './Attachments';
 import { VideoAttachment } from './Attachments';
@@ -52,10 +52,13 @@ const FileRenderer = ({ fileName }: { fileName: string }) => {
 const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [searchQuery, setSearchQuery] = useState(''); // New state for search
+  const [jumpQuery, setJumpQuery] = useState(''); // New state for jump search
+  const [currentJumpIndex, setCurrentJumpIndex] = useState(-1); // Track current jump position
   const [loading, setLoading] = useState(false);
+  const virtuosoRef = useRef<any>(null);
 
 
-  // Filter messages based on search query
+// Filter messages based on search query
   const filteredMessages = useMemo(() => {
     if (!searchQuery.trim()) return messages;
     return messages.filter((msg) =>
@@ -63,6 +66,43 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
       (msg.sender && msg.sender.toLowerCase().includes(searchQuery.toLowerCase()))
     );
   }, [messages, searchQuery]);
+
+  // Find all matching message indices
+  const findMatchingIndices = (query: string) => {
+    return messages.reduce((indices, msg, index) => {
+      if (msg.content.toLowerCase().includes(query) ||
+          (msg.sender && msg.sender.toLowerCase().includes(query))) {
+        indices.push(index);
+      }
+      return indices;
+    }, [] as number[]);
+  };
+
+  // Handle jump to next found message
+  const handleJumpToMessage = () => {
+    if (!jumpQuery.trim() || messages.length === 0) return;
+    
+    const query = jumpQuery.toLowerCase();
+    const matchingIndices = findMatchingIndices(query);
+    
+    if (matchingIndices.length === 0) return;
+    
+    // If this is a new search or we've reached the end, start from the beginning
+    const nextIndex = currentJumpIndex === -1 || currentJumpIndex >= matchingIndices.length - 1 
+      ? 0 
+      : currentJumpIndex + 1;
+    
+    setCurrentJumpIndex(nextIndex);
+    
+    if (virtuosoRef.current) {
+      virtuosoRef.current.scrollToIndex(matchingIndices[nextIndex]);
+    }
+  };
+
+  // Reset jump index when query changes
+  useEffect(() => {
+    setCurrentJumpIndex(-1);
+  }, [jumpQuery]);
 
   useEffect(() => {
     if (!selectedHash) return;
@@ -118,12 +158,13 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
           </div>
         </div>
         
-        {/* Search Input Field */}
-        <div className="px-4 pb-3">
+{/* Search Input Fields */}
+        <div className="px-4 pb-3 space-y-2">
+          {/* Filter Search Bar */}
           <div className="relative">
             <input
               type="text"
-              placeholder="Search messages..."
+              placeholder="Filter messages..."
               className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -133,6 +174,33 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
               <button 
                 onClick={() => setSearchQuery('')}
                 className="absolute right-3 top-2 text-gray-400 hover:text-gray-600"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+          
+          {/* Jump to Message Search Bar */}
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Find and jump to message..."
+              className="w-full pl-10 pr-20 py-2 bg-white border border-gray-200 rounded-lg text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition-all"
+              value={jumpQuery}
+              onChange={(e) => setJumpQuery(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleJumpToMessage()}
+            />
+            <span className="absolute left-3 top-2.5 text-gray-400">⚡</span>
+            <button 
+              onClick={handleJumpToMessage}
+              className="absolute right-3 top-2 px-3 py-1 bg-green-500 text-white text-xs rounded hover:bg-green-600 transition-colors"
+            >
+              {currentJumpIndex === -1 ? 'Find' : `Next (${currentJumpIndex + 1})`}
+            </button>
+            {jumpQuery && (
+              <button 
+                onClick={() => setJumpQuery('')}
+                className="absolute right-16 top-2 text-gray-400 hover:text-gray-600"
               >
                 ✕
               </button>
@@ -148,7 +216,8 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
             No messages found matching "{searchQuery}"
           </div>
         ) : (
-      <Virtuoso
+<Virtuoso
+        ref={virtuosoRef}
         style={{ height: '100%', width: '100%' }} // Critical: width 100%
             data={filteredMessages} // Use the filtered list
             initialTopMostItemIndex={filteredMessages.length - 1}

@@ -1,0 +1,35 @@
+services:
+  ubuntu-shell:
+    build:
+      context: .
+      dockerfile: Dockerfile_test
+    # image: ubuntu:latest
+    container_name: ubuntu-container
+    ports:
+      - "5055:5055"
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - ./data/archive:/app/backend/archive
+      - ./data/db:/app/backend/db
+      - ./data/inbox:/app/backend/inbox
+      - ./data/media:/app/backend/media
+      - ./data/process:/app/backend/process
+      - ./data/utils:/app/backend/utils:ro
+      - ./data/media:/app/frontend/public/media      
+    stdin_open: true  # Corresponds to -i (interactive)
+    tty: true         # Corresponds to -t (terminal)
+    command: /bin/bash
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+# docker compose -f .\docker-compose-test.yml build
+# docker compose -f .\docker-compose-test.yml up -d --build
+# docker exec -it ubuntu-container bash
+# docker compose -f .\docker-compose-test.yml down --remove-orphans

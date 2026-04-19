@@ -84,6 +84,7 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
     
     const query = jumpQuery.toLowerCase();
     const matchingIndices = findMatchingIndices(query);
+    console.log("Matching Indices:", matchingIndices);
     
     if (matchingIndices.length === 0) return;
     
@@ -93,6 +94,7 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
       : currentJumpIndex + 1;
     
     setCurrentJumpIndex(nextIndex);
+    console.log("Jumping to index:", matchingIndices[nextIndex]);
     
     if (virtuosoRef.current) {
       virtuosoRef.current.scrollToIndex(matchingIndices[nextIndex]);
@@ -171,12 +173,18 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
             />
             <span className="absolute left-3 top-2.5 text-gray-400">🔍</span>
             {searchQuery && (
-              <button 
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-2 text-gray-400 hover:text-gray-600"
+              // <button 
+              //   onClick={() => setSearchQuery('')}
+              //   className="absolute right-3 top-2 text-gray-400 hover:text-gray-600"
+              // >
+              //   ✕
+              // </button>
+              <span onClick={() => setSearchQuery('')} 
+              // className="absolute right-3 top-2 text-gray-400 hover:text-gray-600"
+              className="absolute right-0 p-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer z-10"
               >
-                ✕
-              </button>
+              ❌
+            </span>
             )}
           </div>
           
@@ -191,20 +199,37 @@ const MessageView: React.FC<MessageViewProps> = ({ selectedHash }) => {
               onKeyPress={(e) => e.key === 'Enter' && handleJumpToMessage()}
             />
             <span className="absolute left-3 top-2.5 text-gray-400">⚡</span>
-            <button 
+
+<div className="absolute right-0 top-0 h-full flex items-center gap-2">
+            {jumpQuery && (
+              // <button 
+              //   onClick={() => setJumpQuery('')}
+              //   className="absolute right-16 top-2 text-gray-400 hover:text-gray-600"
+              // >
+              //   ✕
+              // </button>
+              <span onClick={() => setJumpQuery('')} 
+              // className="absolute right-50 top-2 text-gray-400 hover:text-gray-600"
+              // className="absolute right-24 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer z-10"
+              className="text-gray-400 hover:text-gray-600 cursor-pointer p-2"
+              >
+              ❌
+            </span>
+            )}
+
+            {/* <button 
               onClick={handleJumpToMessage}
               className="absolute right-3 top-2 px-3 py-1 bg-green-500 text-white text-xs rounded hover:bg-green-600 transition-colors"
+            > */}
+            <span 
+              onClick={handleJumpToMessage}
+              // className="absolute right-10 px-4 h-10 rounded-lg text-gray-900 bg-green-500 text-white text-md rounded hover:bg-green-600 transition-colors"
+              // className="absolute right-0 top-0 h-full px-4 flex items-center justify-center bg-green-500 text-white text-md rounded-r-lg hover:bg-green-600 transition-colors cursor-pointer"
+              className="h-full px-4 flex items-center justify-center bg-green-500 text-white text-sm font-medium rounded-r-lg hover:bg-green-600 transition-colors cursor-pointer whitespace-nowrap"
             >
               {currentJumpIndex === -1 ? 'Find' : `Next (${currentJumpIndex + 1})`}
-            </button>
-            {jumpQuery && (
-              <button 
-                onClick={() => setJumpQuery('')}
-                className="absolute right-16 top-2 text-gray-400 hover:text-gray-600"
-              >
-                ✕
-              </button>
-            )}
+            </span>
+</div>
           </div>
         </div>
       </div>

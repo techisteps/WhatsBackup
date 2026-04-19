@@ -1,0 +1,37 @@
+# Use latest Ubuntu image
+FROM ubuntu:latest
+
+# Avoid interactive prompts
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install core dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    ca-certificates \
+    gnupg \
+    vim \
+    git \
+    python3 \
+    python3-pip \
+    python3-full \
+    nvidia-utils-535 && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# 1. Install Node.js (Latest LTS) via NodeSource
+RUN curl -fsSL https://deb.nodesource.com/setup_lts.x | bash - && \
+    apt-get install -y nodejs && \
+    rm -rf /var/lib/apt/lists/*
+
+# 2. Install uv (Python package manager)
+# Instead of a script, we copy the pre-built binary from the official image
+# COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+# Ensure uv is in the system PATH
+# ENV PATH="/root/.local/bin/:$PATH"
+
+# Set working directory to the mounted folder
+WORKDIR /app
+
+# Set default command
+CMD ["/bin/bash"]

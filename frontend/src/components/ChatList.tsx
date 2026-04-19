@@ -64,12 +64,19 @@ const ChatList: React.FC<ChatListProps> = ({ onSelectChat, selectedHash }) => {
           />
           <span className="absolute left-3 top-2.5 text-gray-400">🔍</span>
           {searchQuery && (
-            <button 
-              onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-2 text-gray-400 hover:text-gray-600"
+            // <button 
+            //   onClick={() => setSearchQuery('')}
+            //   className="absolute right-3 top-0 text-gray-400 hover:text-gray-600"
+            // >
+            //   &#x58;
+              
+            // </button>
+            <span onClick={() => setSearchQuery('')} 
+            // className="absolute right-3 top-2.5 text-gray-400"
+            className="absolute right-0 p-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer z-10"
             >
-              ✕
-            </button>
+              ❌
+            </span>
           )}
         </div>
       </div>
